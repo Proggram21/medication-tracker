@@ -1,6 +1,8 @@
 node_modules/
 dist/
 build/icon.png
+www/
+android/
 .capture/
 *.log
 .DS_Store

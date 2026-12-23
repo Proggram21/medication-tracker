@@ -1,0 +1,87 @@
+name: Build Android app
+
+# Builds the Android APK on a Linux machine with the Android tools.
+# Run it from the Actions tab ("Run workflow"), or push a tag like v1.0.0.
+# The APK is attached to the GitHub Release v1.0.0 and uploaded as the
+# artifact "Medication-Tracker-Android".
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android tools
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run calculation tests
+        run: npm test
+
+      - name: Build the web folder for the phone
+        run: npm run build:web
+
+      - name: Add the Android project
+        run: npx cap add android
+
+      - name: Copy the web folder into the Android project
+        run: npx cap sync android
+
+      - name: Build the APK
+        run: |
+          set -o pipefail
+          cd android
+          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee ../build-android.log
+
+      - name: Keep the APK with a clear name
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Medication-Tracker-Android-1.0.0.apk
+          ls -l Medication-Tracker-Android-1.0.0.apk
+
+      - name: Save the build log on failure
+        if: failure()
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B build-log-android
+          tail -n 250 build-android.log > build-error-android.txt 2>/dev/null || echo "no build log" > build-error-android.txt
+          git add -f build-error-android.txt
+          git commit -m "Android build error log"
+          git push -f origin build-log-android
+
+      - name: Upload the Android app
+        uses: actions/upload-artifact@v4
+        with:
+          name: Medication-Tracker-Android
+          if-no-files-found: error
+          path: Medication-Tracker-Android-1.0.0.apk
+
+      - name: Attach the APK to the release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          files: Medication-Tracker-Android-1.0.0.apk

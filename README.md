@@ -1,6 +1,6 @@
 # Medication Tracker
 
-A Windows desktop app that tracks how many pills should be left in a patient's bottle and shows it on a month calendar. It runs offline. There are no accounts and no network calls. All data stays in one file on the computer.
+A Windows and Android app that tracks how many pills should be left in a patient's bottle and shows it on a month calendar. It runs offline. There are no accounts and no network calls. All data stays in one file on the computer, or in the app storage on the phone.
 
 ## What it does
 
@@ -45,6 +45,26 @@ The app is built with Electron and electron-builder. You can get a Windows insta
    - `Medication-Tracker-Portable-1.0.0.exe` - a single file that runs without installing.
 5. Windows SmartScreen may show a warning because the app is not code-signed yet. Click **More info**, then **Run anyway**.
 
+### Android app (APK)
+
+The same page also runs on an Android phone inside a small app wrapper (Capacitor). The workflow **Build Android app** makes a debug APK on GitHub Actions and attaches it to the same release page.
+
+1. Start the **Build Android app** workflow from the **Actions** tab (a tag push also starts it).
+2. On the **Releases** page tap `Medication-Tracker-Android-1.0.0.apk`.
+3. On the Android phone open the file. Android asks you to allow installs from this source. Allow it, then install.
+
+On the phone the app stores its data in the app's own storage on the device. To build an APK on a computer with Android Studio and the Android tools:
+
+```sh
+npm install
+npm run build:web
+npx cap add android
+npx cap sync android
+cd android && ./gradlew assembleDebug
+```
+
+The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. The phone layout uses the same page with a phone style sheet (narrow screens): the day details open as a sheet from the bottom of the screen.
+
 ### Option B: build it on a Windows PC
 
 1. Install Node.js 22 LTS or newer from <https://nodejs.org>.
@@ -72,6 +92,7 @@ npm start
 Everything is saved automatically to one file:
 
 - Windows: `%APPDATA%\Medication Tracker\medication-data.json`
+- Android: app storage on the phone (kept by the app; cleared if you uninstall the app)
 
 The footer of the app shows the exact path on the computer. To make a backup, copy that file. To move the data to another computer, copy the file into the same folder there. If the file is ever damaged, the app keeps a copy named `medication-data.json.broken-<time>` and starts with an empty list.
 
@@ -83,7 +104,7 @@ npm test
 
 The 30 automated tests cover the calculation core in `src/core/calc.js`: daily, weekly and every-N-days schedules; missed doses and future skips; re-counts (forward-dated, same-day, back-dated, zero count); mixed schedules for one patient; both low supply thresholds; summary numbers; and date/month edge cases.
 
-The interface was checked in the real Electron app on a headless Linux machine. The screenshots in `docs/` come from that run. `scripts/capture.js` seeds demo data into a throw-away folder, launches the app with Chromium's headless display and saves the screenshots. It also marks a past dose as missed to confirm that the numbers update. On a bare Linux machine Electron also needs the usual desktop libraries and fonts; on Windows none of that is needed.
+The interface was checked in the real Electron app on a headless Linux machine. The screenshots in `docs/` come from that run. `scripts/capture.js` seeds demo data into a throw-away folder, launches the app with Chromium's headless display and saves the screenshots. It also marks a past dose as missed to confirm that the numbers update. The phone layout was checked the same way at 390 x 844 pixels with the Android storage bridge.
 
 ## Project layout
 
@@ -92,11 +113,14 @@ src/main.js               Electron main process, data file read/write, menu
 src/preload.js            Safe bridge between the window and the main process
 src/core/calc.js          Calculation core (no DOM, no clock unless a date is passed)
 src/renderer/index.html   Window layout and dialogs
-src/renderer/styles.css   Styles
+src/renderer/styles.css   Styles (desktop, plus phone styles for Android)
 src/renderer/app.js       Patients, medications, calendar, day panel, dialogs
+src/web/bridge.js         Storage bridge for Android (local storage on the device)
 tests/calc.test.js        Automated tests for the calculation core
 scripts/make-icon.js      Draws build/icon.png without image tools
-.github/workflows/        Builds the Windows installer on GitHub Actions
+scripts/build-web.js      Builds www/ for the Android app (and any browser)
+capacitor.config.json     App name, app ID and web folder for the Android app
+.github/workflows/        Builds the Windows installer and the Android APK on GitHub Actions
 ```
 
 ## Limits to know about
@@ -104,3 +128,5 @@ scripts/make-icon.js      Draws build/icon.png without image tools
 - One mark per day per medication: marking a day as missed covers all doses of that medication on that day.
 - Days before the latest bottle count show the schedule but not bottle amounts. Enter a count dated on or before a day to track it.
 - The Windows builds are for 64-bit Windows and are not code-signed yet.
+- The Android APK is a debug build (signed with a local debug key). It is fine to install on your own phone. A store release needs your own signing key.
+- Data on Android stays in the app's storage on the phone. It is separate from the Windows data file.

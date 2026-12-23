@@ -11,11 +11,15 @@
     "start": "electron .",
     "test": "node --test tests/*.test.js",
     "icon": "node scripts/make-icon.js",
+    "build:web": "node scripts/build-web.js",
     "dist:win": "electron-builder --win --x64 --publish never",
     "pack:win": "electron-builder --win --dir --x64",
     "dist:linux": "electron-builder --linux dir --x64"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
   },
