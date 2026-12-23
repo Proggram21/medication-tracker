@@ -32,8 +32,13 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Set up Android tools
-        uses: android-actions/setup-android@v3
+      - name: Check the Android tools on the runner
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME" || true
+          ls "$ANDROID_HOME/platforms" || true
+          ls "$ANDROID_HOME/build-tools" || true
+          (yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null) || true
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
