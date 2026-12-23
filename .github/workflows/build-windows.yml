@@ -1,0 +1,68 @@
+name: Build Windows app
+
+# Builds the Windows installer and portable .exe on a real Windows machine.
+# Run it from the Actions tab ("Run workflow"), or push a tag like v1.0.0.
+# Download the files from the artifact "Medication-Tracker-Windows" on the run
+# page. The same .exe files are also attached to the GitHub Release v1.0.0,
+# which is easier to download on a phone.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Draw the app icon
+        run: npm run icon
+
+      - name: Run calculation tests
+        run: npm test
+
+      - name: Build installer and portable app
+        run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Upload the Windows apps
+        uses: actions/upload-artifact@v4
+        with:
+          name: Medication-Tracker-Windows
+          if-no-files-found: error
+          path: |
+            dist/Medication-Tracker-Setup-*.exe
+            dist/Medication-Tracker-Portable-*.exe
+
+      - name: Attach the apps to the release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Medication Tracker v1.0.0
+          body: |
+            Windows apps for Medication Tracker.
+
+            - Medication-Tracker-Setup-1.0.0.exe: installer. Installs for the current user and adds shortcuts.
+            - Medication-Tracker-Portable-1.0.0.exe: runs without installing.
+
+            Windows SmartScreen may warn because the app is not code-signed. Click More info, then Run anyway.
+          files: |
+            dist/Medication-Tracker-Setup-*.exe
+            dist/Medication-Tracker-Portable-*.exe
+          generate_release_notes: false
