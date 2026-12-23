@@ -973,3 +973,299 @@ textarea:focus {
   background: var(--accent-soft);
   font-weight: 600;
 }
+
+/* ---------- phone screens (Android app and narrow windows) ---------- */
+
+@media (max-width: 760px) {
+  html,
+  body {
+    height: 100%;
+    overscroll-behavior: none;
+  }
+
+  body {
+    font-size: 13px;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 8px 10px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 13px;
+  }
+
+  .brand-text h1 {
+    font-size: 15px;
+  }
+
+  .brand-text p {
+    display: none;
+  }
+
+  .picker {
+    order: 3;
+    flex: 1 1 100%;
+    gap: 8px;
+  }
+
+  .select-field {
+    flex: 1 1 0;
+  }
+
+  .select-field select {
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .top-actions {
+    margin-left: auto;
+    gap: 6px;
+  }
+
+  .top-actions .btn {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  main {
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 10px 6px;
+    position: relative;
+  }
+
+  .content {
+    padding-right: 0;
+  }
+
+  .summary {
+    gap: 6px;
+  }
+
+  .stat {
+    padding: 6px 8px 6px;
+    border-radius: 10px;
+  }
+
+  .stat .label {
+    font-size: 9.5px;
+    letter-spacing: 0.03em;
+  }
+
+  .stat .value {
+    font-size: 21px;
+  }
+
+  .stat .value.date {
+    font-size: 13.5px;
+    padding-top: 6px;
+    white-space: normal;
+    overflow: visible;
+  }
+
+  .stat .sub {
+    font-size: 10.5px;
+  }
+
+  .alert {
+    margin-top: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .cal-toolbar {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 6px;
+  }
+
+  .cal-toolbar .spacer {
+    display: none;
+  }
+
+  .cal-toolbar h2 {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .cal-toolbar .btn {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+
+  .cal-toolbar .btn.icon {
+    width: 34px;
+    padding: 0;
+  }
+
+  #btn-edit-med,
+  #btn-new-count {
+    flex: 1 1 40%;
+  }
+
+  .calendar {
+    border-radius: 12px;
+  }
+
+  .weekdays div {
+    padding: 4px 2px;
+    font-size: 9.5px;
+  }
+
+  .grid {
+    grid-auto-rows: minmax(62px, 1fr);
+  }
+
+  .day-cell {
+    padding: 3px 4px;
+  }
+
+  .day-cell .top {
+    min-height: 16px;
+  }
+
+  .day-cell .daynum {
+    font-size: 11px;
+    padding: 0 3px;
+  }
+
+  .day-cell .left {
+    gap: 2px;
+  }
+
+  .day-cell .left .num {
+    font-size: 15px;
+  }
+
+  .day-cell .left .unit {
+    font-size: 8.5px;
+  }
+
+  .day-cell .doses {
+    font-size: 8.5px;
+  }
+
+  .day-cell .bottom {
+    min-height: 12px;
+  }
+
+  .flag {
+    font-size: 7.5px;
+    padding: 0 3px;
+    line-height: 1.5;
+  }
+
+  .flag.today {
+    display: none;
+  }
+
+  .legend {
+    gap: 4px 10px;
+    padding: 6px 2px 2px;
+    font-size: 10px;
+  }
+
+  /* Day details open as a sheet at the bottom of the screen. */
+  .day-panel {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: 68vh;
+    padding: 14px;
+    z-index: 20;
+    border-radius: 16px;
+    box-shadow: 0 18px 48px rgba(16, 24, 40, 0.3);
+    overflow: auto;
+  }
+
+  .panel-head h3 {
+    font-size: 15px;
+  }
+
+  .facts .row {
+    padding: 6px 0;
+  }
+
+  .facts dt {
+    font-size: 12px;
+  }
+
+  .facts dd {
+    font-size: 12.5px;
+  }
+
+  .actions .btn {
+    height: 38px;
+    font-size: 13px;
+  }
+
+  .hint {
+    font-size: 11.5px;
+  }
+
+  .empty-state {
+    padding: 24px 16px;
+  }
+
+  .empty-state h2 {
+    font-size: 17px;
+  }
+
+  .footer {
+    padding: 0 10px 6px;
+    font-size: 10px;
+  }
+
+  .footer-sep,
+  .footer .path {
+    display: none;
+  }
+
+  dialog.dialog-small,
+  dialog.dialog-wide {
+    width: calc(100vw - 16px);
+    max-width: none;
+    max-height: calc(100vh - 16px);
+    border-radius: 14px;
+  }
+
+  dialog form {
+    padding: 14px 14px 16px;
+    gap: 9px;
+    max-height: calc(100vh - 16px);
+  }
+
+  dialog h2 {
+    font-size: 16px;
+  }
+
+  label,
+  .label {
+    font-size: 12px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  textarea,
+  select {
+    padding: 8px 8px;
+    font-size: 15px;
+  }
+
+  .dialog-actions .btn {
+    height: 38px;
+  }
+}
