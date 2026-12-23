@@ -1,0 +1,68 @@
+{
+  "name": "medication-tracker",
+  "productName": "Medication Tracker",
+  "version": "1.0.0",
+  "description": "Tracks how many pills should remain in a patient's bottle and shows it on a calendar.",
+  "main": "src/main.js",
+  "private": true,
+  "author": "Curtis",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "icon": "node scripts/make-icon.js",
+    "dist:win": "electron-builder --win --x64",
+    "pack:win": "electron-builder --win --dir --x64",
+    "dist:linux": "electron-builder --linux dir --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.curtis.medicationtracker",
+    "productName": "Medication Tracker",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Medication-Tracker-Setup-${version}.${ext}",
+      "shortcutName": "Medication Tracker"
+    },
+    "portable": {
+      "artifactName": "Medication-Tracker-Portable-${version}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "category": "Utility",
+      "icon": "build/icon.png"
+    }
+  }
+}
