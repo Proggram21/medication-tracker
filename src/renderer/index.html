@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Medication Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">Rx</span>
+      <div class="brand-text">
+        <h1>Medication Tracker</h1>
+        <p>Bottle counts on a calendar</p>
+      </div>
+    </div>
+    <div class="picker">
+      <label class="select-field">
+        <span>Patient</span>
+        <select id="patient-select" aria-label="Patient"></select>
+      </label>
+      <label class="select-field">
+        <span>Medication</span>
+        <select id="med-select" aria-label="Medication"></select>
+      </label>
+    </div>
+    <div class="top-actions">
+      <button id="btn-add-patient" class="btn" type="button">Add patient</button>
+      <button id="btn-edit-patient" class="btn" type="button">Edit patient</button>
+      <button id="btn-add-med" class="btn primary" type="button">Add medication</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="content">
+      <div id="empty-state" class="empty-state hidden"></div>
+
+      <div id="tracker" class="tracker hidden">
+        <div id="summary" class="summary"></div>
+        <div id="alert-slot"></div>
+
+        <div class="cal-toolbar">
+          <button id="btn-prev" class="btn icon" type="button" aria-label="Previous month">&#8249;</button>
+          <h2 id="month-label"></h2>
+          <button id="btn-next" class="btn icon" type="button" aria-label="Next month">&#8250;</button>
+          <button id="btn-today" class="btn" type="button">Today</button>
+          <div class="spacer"></div>
+          <button id="btn-edit-med" class="btn" type="button">Edit medication</button>
+          <button id="btn-new-count" class="btn primary" type="button">New count</button>
+        </div>
+
+        <div class="calendar">
+          <div class="weekdays" aria-hidden="true">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div id="grid" class="grid"></div>
+        </div>
+        <div id="legend" class="legend"></div>
+      </div>
+    </section>
+
+    <aside id="day-panel" class="day-panel hidden" aria-live="polite"></aside>
+  </main>
+
+  <footer class="footer">
+    <span class="footer-dot" aria-hidden="true"></span>
+    <span id="save-status">Everything is saved on this computer.</span>
+    <span class="footer-sep">File:</span>
+    <span id="footer-path" class="path">&hellip;</span>
+  </footer>
+
+  <!-- Patient dialog -->
+  <dialog id="patient-dialog" class="dialog-small">
+    <form id="patient-form" novalidate>
+      <h2 id="patient-dialog-title">Add patient</h2>
+      <div class="form-row">
+        <label for="patient-name">Name</label>
+        <input id="patient-name" type="text" maxlength="80" autocomplete="off" placeholder="For example, Jane Doe">
+      </div>
+      <div class="form-row">
+        <label for="patient-note">Note (optional)</label>
+        <textarea id="patient-note" maxlength="500" placeholder="Room number, doctor, or anything else"></textarea>
+      </div>
+      <p class="form-error" id="patient-error"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn danger hidden" id="patient-remove">Remove patient</button>
+        <div class="spacer"></div>
+        <button type="button" class="btn" data-close="patient-dialog">Cancel</button>
+        <button type="submit" class="btn primary">Save patient</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Medication dialog -->
+  <dialog id="med-dialog" class="dialog-wide">
+    <form id="med-form" novalidate>
+      <h2 id="med-dialog-title">Add medication</h2>
+      <div class="form-row">
+        <label for="med-name">Medication name</label>
+        <input id="med-name" type="text" maxlength="80" autocomplete="off" placeholder="For example, Metformin 500 mg">
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="med-start">Pills in a full bottle</label>
+          <input id="med-start" type="number" min="0" step="1" inputmode="numeric">
+        </div>
+        <div class="form-row">
+          <label for="med-count">Pills in the bottle now</label>
+          <input id="med-count" type="number" min="0" step="1" inputmode="numeric">
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="med-count-date">Date the bottle was counted</label>
+        <input id="med-count-date" type="date">
+      </div>
+      <p class="note" id="med-count-note"></p>
+
+      <div class="section-title">Schedule</div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="med-type">How often</label>
+          <select id="med-type">
+            <option value="daily">Every day</option>
+            <option value="weekly">Certain days of the week</option>
+            <option value="interval">Every N days</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="med-pills-per-dose">Pills per dose</label>
+          <input id="med-pills-per-dose" type="number" min="1" step="1" inputmode="numeric">
+        </div>
+      </div>
+      <div class="form-row" id="row-daily">
+        <label for="med-doses-per-day">Doses per day</label>
+        <input id="med-doses-per-day" type="number" min="1" step="1" inputmode="numeric">
+      </div>
+      <div class="form-row hidden" id="row-weekly">
+        <span class="label">Dose days</span>
+        <div class="weekdays-pick" id="med-weekdays"></div>
+      </div>
+      <div class="form-grid hidden" id="row-interval">
+        <div class="form-row">
+          <label for="med-interval-days">One dose every N days</label>
+          <input id="med-interval-days" type="number" min="1" step="1" inputmode="numeric">
+        </div>
+        <div class="form-row">
+          <label for="med-anchor">First dose date</label>
+          <input id="med-anchor" type="date">
+        </div>
+      </div>
+
+      <div class="section-title">Low supply alert</div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="med-refill-mode">Highlight days when</label>
+          <select id="med-refill-mode">
+            <option value="days">Days of supply at most</option>
+            <option value="count">Pills left at most</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="med-refill-value" id="med-refill-label">Days of supply</label>
+          <input id="med-refill-value" type="number" min="0" step="1" inputmode="numeric">
+        </div>
+      </div>
+
+      <div id="med-history-wrap" class="form-row hidden">
+        <span class="label">Bottle count history</span>
+        <ul class="history" id="med-history"></ul>
+      </div>
+
+      <p class="form-error" id="med-error"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn danger hidden" id="med-remove">Remove medication</button>
+        <div class="spacer"></div>
+        <button type="button" class="btn" data-close="med-dialog">Cancel</button>
+        <button type="submit" class="btn primary">Save medication</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Quick "new count" dialog -->
+  <dialog id="count-dialog" class="dialog-small">
+    <form id="count-form" novalidate>
+      <h2>New bottle count</h2>
+      <p class="note" id="count-note"></p>
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="count-amount">Pills in the bottle now</label>
+          <input id="count-amount" type="number" min="0" step="1" inputmode="numeric">
+        </div>
+        <div class="form-row">
+          <label for="count-date">Date counted</label>
+          <input id="count-date" type="date">
+        </div>
+      </div>
+      <p class="note">The calendar and the summary are recalculated from this date forward.</p>
+      <div class="form-row hidden" id="count-history-wrap">
+        <span class="label">Bottle count history</span>
+        <ul class="history" id="count-history"></ul>
+      </div>
+      <p class="form-error" id="count-error"></p>
+      <div class="dialog-actions">
+        <div class="spacer"></div>
+        <button type="button" class="btn" data-close="count-dialog">Cancel</button>
+        <button type="submit" class="btn primary">Save count</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../core/calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
