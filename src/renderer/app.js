@@ -170,10 +170,16 @@
     if (!med()) state.selectedDate = null;
   }
 
+  // Narrow screens (the Android app) open day details as a sheet that covers
+  // the calendar, so the month starts with no day selected there.
+  function isPhone() {
+    return !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches);
+  }
+
   function goToTodayView() {
     var today = C.todayStr();
     state.month = C.monthOf(today);
-    state.selectedDate = today;
+    state.selectedDate = isPhone() ? null : today;
   }
 
   // ---------- rendering ----------
